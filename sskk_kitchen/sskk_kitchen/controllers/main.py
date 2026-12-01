@@ -211,4 +211,4 @@ class SskkKitchenController(http.Controller):
             'comments': (comments or '').strip()[:1000],
             'feedback_date': fields.Datetime.now(),
         })
-        return {'ok': True}
+        return {'ok': True}git
