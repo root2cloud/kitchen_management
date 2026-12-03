@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Menu items (admin) ================= -->
+    <record id="sskk_menu_item_view_list" model="ir.ui.view">
+        <field name="name">sskk.menu.item.list</field>
+        <field name="model">sskk.menu.item</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not is_published">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="column"/>
+                <field name="price"/>
+                <field name="min_qty"/>
+                <field name="is_published" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sskk_menu_item_view_form" model="ir.ui.view">
+        <field name="name">sskk.menu.item.form</field>
+        <field name="model">sskk.menu.item</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_view_website" type="object" string="View on Website" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image_512'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Chintapandu Pulihora"/></h1>
+                    </div>
+                    <group>
+                        <group string="Menu Details (required)">
+                            <field name="price"/>
+                            <field name="min_qty"/>
+                            <field name="column"/>
+                        </group>
+                        <group string="Website">
+                            <field name="is_published" widget="boolean_toggle"/>
+                            <field name="icon" placeholder="🍛"/>
+                            <field name="sequence"/>
+                            <field name="code"/>
+                        </group>
+                    </group>
+                    <group string="Description (optional)">
+                        <field name="description" nolabel="1" placeholder="Short line shown under the dish name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="sskk_menu_item_action" model="ir.actions.act_window">
+        <field name="name">Menu Items</field>
+        <field name="res_model">sskk.menu.item</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="sskk_action_website" model="ir.actions.act_url">
+        <field name="name">View Website Menu</field>
+        <field name="url">/sskk-kitchen</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ================= Order views ================= -->
+    <record id="sskk_order_view_search" model="ir.ui.view">
+        <field name="name">sskk.order.search</field>
+        <field name="model">sskk.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <filter name="f_placed" string="New (Paid)" domain="[('order_status', '=', 'placed')]"/>
+                <filter name="f_preparing" string="Preparing" domain="[('order_status', '=', 'preparing')]"/>
+                <filter name="f_prepared" string="Prepared" domain="[('order_status', '=', 'prepared')]"/>
+                <filter name="f_packed" string="Packed" domain="[('order_status', '=', 'packed')]"/>
+                <filter name="f_out" string="Out for Delivery" domain="[('order_status', '=', 'out_for_delivery')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_status" string="Status" context="{'group_by': 'order_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Full list: admin -->
+    <record id="sskk_order_view_list" model="ir.ui.view">
+        <field name="name">sskk.order.list</field>
+        <field name="model">sskk.order</field>
+        <field name="arch" type="xml">
+            <list decoration-success="order_status == 'delivered'" decoration-warning="payment_status == 'pending'">
+                <field name="name"/>
+                <field name="create_date"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="grand_total" sum="Total"/>
+                <field name="payment_status"/>
+                <field name="order_status" widget="badge"/>
+                <field name="delivery_user_id"/>
+                <field name="rating"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Kitchen list: NO customer details, only what to cook -->
+    <record id="sskk_order_view_list_kitchen" model="ir.ui.view">
+        <field name="name">sskk.order.list.kitchen</field>
+        <field name="model">sskk.order</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-info="order_status == 'placed'" decoration-warning="order_status == 'preparing'" decoration-success="order_status == 'prepared'">
+                <field name="name"/>
+                <field name="create_date"/>
+                <field name="items_summary"/>
+                <field name="order_status" widget="badge"/>
+                <button name="action_preparing" type="object" string="Start Preparing" class="btn-primary" invisible="order_status != 'placed'"/>
+                <button name="action_prepared" type="object" string="Prepared" class="btn-success" invisible="order_status != 'preparing'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Packing list: full customer-wise details -->
+    <record id="sskk_order_view_list_packing" model="ir.ui.view">
+        <field name="name">sskk.order.list.packing</field>
+        <field name="model">sskk.order</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-success="order_status == 'packed'">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="customer_address"/>
+                <field name="grand_total"/>
+                <field name="payment_status"/>
+                <field name="order_status" widget="badge"/>
+                <button name="action_packed" type="object" string="Packed" class="btn-primary" invisible="order_status != 'prepared'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Delivery list -->
+    <record id="sskk_order_view_list_delivery" model="ir.ui.view">
+        <field name="name">sskk.order.list.delivery</field>
+        <field name="model">sskk.order</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-success="order_status == 'delivered'">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="customer_address"/>
+                <field name="order_status" widget="badge"/>
+                <button name="action_out_for_delivery" type="object" string="Out for Delivery" class="btn-primary" invisible="order_status != 'packed'"/>
+                <button name="action_delivered" type="object" string="Delivered" class="btn-success" invisible="order_status != 'out_for_delivery'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form: sensitive blocks are group-restricted -->
+    <record id="sskk_order_view_form" model="ir.ui.view">
+        <field name="name">sskk.order.form</field>
+        <field name="model">sskk.order</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_confirm_payment" string="Confirm Payment" type="object" class="btn-primary"
+                            invisible="payment_status == 'success'" groups="sskk_kitchen.group_sskk_admin"/>
+                    <button name="action_preparing" string="Start Preparing" type="object" class="btn-primary"
+                            invisible="order_status != 'placed'" groups="sskk_kitchen.group_sskk_kitchen"/>
+                    <button name="action_prepared" string="Prepared" type="object" class="btn-primary"
+                            invisible="order_status != 'preparing'" groups="sskk_kitchen.group_sskk_kitchen"/>
+                    <button name="action_packed" string="Packed" type="object" class="btn-primary"
+                            invisible="order_status != 'prepared'" groups="sskk_kitchen.group_sskk_packing"/>
+                    <button name="action_out_for_delivery" string="Out for Delivery" type="object" class="btn-primary"
+                            invisible="order_status != 'packed'" groups="sskk_kitchen.group_sskk_delivery"/>
+                    <button name="action_delivered" string="Mark Delivered" type="object" class="btn-primary"
+                            invisible="order_status != 'out_for_delivery'" groups="sskk_kitchen.group_sskk_delivery"/>
+                    <field name="order_status" widget="statusbar"
+                           statusbar_visible="awaiting,placed,preparing,prepared,packed,out_for_delivery,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Customer" groups="sskk_kitchen.group_sskk_packing,sskk_kitchen.group_sskk_delivery,sskk_kitchen.group_sskk_admin">
+                            <field name="customer_name" readonly="1"/>
+                            <field name="customer_phone" readonly="1"/>
+                            <field name="customer_address" readonly="1"/>
+                        </group>
+                        <group string="Payment" groups="sskk_kitchen.group_sskk_packing,sskk_kitchen.group_sskk_admin">
+                            <field name="payment_status" readonly="1"/>
+                            <field name="paid_date" readonly="1"/>
+                            <field name="delivery_user_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="item_code"/>
+                                    <field name="name"/>
+                                    <field name="order_qty"/>
+                                    <field name="price" groups="sskk_kitchen.group_sskk_packing,sskk_kitchen.group_sskk_admin"/>
+                                    <field name="total" groups="sskk_kitchen.group_sskk_packing,sskk_kitchen.group_sskk_admin" sum="Subtotal"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer" groups="sskk_kitchen.group_sskk_packing,sskk_kitchen.group_sskk_admin">
+                                <field name="sub_total"/>
+                                <field name="tax_amount"/>
+                                <field name="delivery_charge"/>
+                                <field name="grand_total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Status History" groups="sskk_kitchen.group_sskk_admin">
+                            <field name="log_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="status"/>
+                                    <field name="user_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Feedback" groups="sskk_kitchen.group_sskk_admin">
+                            <group>
+                                <field name="rating" readonly="1"/>
+                                <field name="comments" readonly="1"/>
+                                <field name="feedback_date" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= Kitchen aggregated dashboard ================= -->
+    <record id="sskk_kitchen_summary_view_list" model="ir.ui.view">
+        <field name="name">sskk.kitchen.summary.list</field>
+        <field name="model">sskk.kitchen.summary</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-bf="1">
+                <field name="name"/>
+                <field name="total_qty" sum="Total"/>
+                <field name="new_qty"/>
+                <field name="preparing_qty"/>
+                <field name="order_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sskk_kitchen_summary_view_kanban" model="ir.ui.view">
+        <field name="name">sskk.kitchen.summary.kanban</field>
+        <field name="model">sskk.kitchen.summary</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="fs-3 fw-bold"><field name="name"/></div>
+                        <div class="display-4 text-primary"><field name="total_qty"/></div>
+                        <div class="text-muted">New <field name="new_qty"/> · Preparing <field name="preparing_qty"/> · <field name="order_count"/> orders</div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= Actions ================= -->
+    <record id="sskk_action_kitchen_summary" model="ir.actions.act_window">
+        <field name="name">Total to Prepare</field>
+        <field name="res_model">sskk.kitchen.summary</field>
+        <field name="view_mode">kanban,list</field>
+    </record>
+
+    <record id="sskk_action_kitchen_orders" model="ir.actions.act_window">
+        <field name="name">Kitchen Orders</field>
+        <field name="res_model">sskk.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('order_status', 'in', ['placed', 'preparing', 'prepared'])]</field>
+        <field name="context">{'search_default_g_status': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sskk_order_view_list_kitchen')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('sskk_order_view_form')})]"/>
+    </record>
+
+    <record id="sskk_action_packing_orders" model="ir.actions.act_window">
+        <field name="name">Packing Orders</field>
+        <field name="res_model">sskk.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('order_status', 'in', ['prepared', 'packed'])]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sskk_order_view_list_packing')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('sskk_order_view_form')})]"/>
+    </record>
+
+    <record id="sskk_action_delivery_orders" model="ir.actions.act_window">
+        <field name="name">Delivery Orders</field>
+        <field name="res_model">sskk.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('order_status', 'in', ['packed', 'out_for_delivery'])]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sskk_order_view_list_delivery')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('sskk_order_view_form')})]"/>
+    </record>
+
+    <record id="sskk_order_action" model="ir.actions.act_window">
+        <field name="name">All Orders</field>
+        <field name="res_model">sskk.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sskk_order_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('sskk_order_view_form')})]"/>
+    </record>
+
+    <!-- ================= Menus ================= -->
+    <menuitem id="sskk_menu_root" name="SSK Kitchen" sequence="40"
+              groups="group_sskk_kitchen,group_sskk_packing,group_sskk_delivery,group_sskk_admin"/>
+
+    <menuitem id="sskk_menu_kitchen" name="Kitchen" parent="sskk_menu_root" sequence="10" groups="group_sskk_kitchen"/>
+    <menuitem id="sskk_menu_kitchen_summary" name="Total to Prepare" parent="sskk_menu_kitchen"
+              action="sskk_action_kitchen_summary" sequence="10"/>
+    <menuitem id="sskk_menu_kitchen_orders" name="Kitchen Orders" parent="sskk_menu_kitchen"
+              action="sskk_action_kitchen_orders" sequence="20"/>
+
+    <menuitem id="sskk_menu_packing" name="Packing" parent="sskk_menu_root" sequence="20" groups="group_sskk_packing"/>
+    <menuitem id="sskk_menu_packing_orders" name="Packing Orders" parent="sskk_menu_packing"
+              action="sskk_action_packing_orders" sequence="10"/>
+
+    <menuitem id="sskk_menu_delivery" name="Delivery" parent="sskk_menu_root" sequence="30" groups="group_sskk_delivery"/>
+    <menuitem id="sskk_menu_delivery_orders" name="Delivery Orders" parent="sskk_menu_delivery"
+              action="sskk_action_delivery_orders" sequence="10"/>
+
+    <menuitem id="sskk_menu_orders" name="All Orders" parent="sskk_menu_root"
+              action="sskk_order_action" sequence="40" groups="group_sskk_admin"/>
+    <menuitem id="sskk_menu_items" name="Menu Items" parent="sskk_menu_root"
+              action="sskk_menu_item_action" sequence="50" groups="group_sskk_admin"/>
+    <menuitem id="sskk_menu_website" name="View Website Menu" parent="sskk_menu_root"
+              action="sskk_action_website" sequence="60" groups="group_sskk_admin"/>
+</odoo>

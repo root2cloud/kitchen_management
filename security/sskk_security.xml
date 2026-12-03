@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_sskk" model="ir.module.category">
+        <field name="name">SSK Kitchen</field>
+        <field name="sequence">45</field>
+    </record>
+
+    <record id="group_sskk_kitchen" model="res.groups">
+        <field name="name">Kitchen User</field>
+        <field name="category_id" ref="module_category_sskk"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_sskk_packing" model="res.groups">
+        <field name="name">Packing User</field>
+        <field name="category_id" ref="module_category_sskk"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_sskk_delivery" model="res.groups">
+        <field name="name">Delivery User</field>
+        <field name="category_id" ref="module_category_sskk"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="group_sskk_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_sskk"/>
+        <field name="implied_ids" eval="[(4, ref('group_sskk_kitchen')), (4, ref('group_sskk_packing')), (4, ref('group_sskk_delivery'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Record rules: each role only sees orders at its own stage -->
+    <record id="rule_sskk_order_kitchen" model="ir.rule">
+        <field name="name">SSKK: kitchen sees paid orders in kitchen stages</field>
+        <field name="model_id" ref="model_sskk_order"/>
+        <field name="groups" eval="[(4, ref('group_sskk_kitchen'))]"/>
+        <field name="domain_force">[('payment_status', '=', 'success'), ('order_status', 'in', ['placed', 'preparing', 'prepared'])]</field>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_sskk_order_packing" model="ir.rule">
+        <field name="name">SSKK: packing sees prepared/packed orders</field>
+        <field name="model_id" ref="model_sskk_order"/>
+        <field name="groups" eval="[(4, ref('group_sskk_packing'))]"/>
+        <field name="domain_force">[('order_status', 'in', ['prepared', 'packed'])]</field>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_sskk_order_delivery" model="ir.rule">
+        <field name="name">SSKK: delivery sees packed/out-for-delivery orders</field>
+        <field name="model_id" ref="model_sskk_order"/>
+        <field name="groups" eval="[(4, ref('group_sskk_delivery'))]"/>
+        <field name="domain_force">[('order_status', 'in', ['packed', 'out_for_delivery', 'delivered']), '|', ('delivery_user_id', '=', False), ('delivery_user_id', '=', user.id)]</field>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_sskk_order_admin" model="ir.rule">
+        <field name="name">SSKK: admin sees all orders</field>
+        <field name="model_id" ref="model_sskk_order"/>
+        <field name="groups" eval="[(4, ref('group_sskk_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

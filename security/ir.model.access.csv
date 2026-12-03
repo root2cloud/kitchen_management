@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sskk_menu_item_admin,sskk.menu.item admin,model_sskk_menu_item,group_sskk_admin,1,1,1,1
+access_sskk_menu_item_staff,sskk.menu.item staff,model_sskk_menu_item,base.group_user,1,0,0,0
+access_sskk_order_admin,sskk.order admin,model_sskk_order,group_sskk_admin,1,1,1,1
+access_sskk_order_kitchen,sskk.order kitchen,model_sskk_order,group_sskk_kitchen,1,1,0,0
+access_sskk_order_packing,sskk.order packing,model_sskk_order,group_sskk_packing,1,1,0,0
+access_sskk_order_delivery,sskk.order delivery,model_sskk_order,group_sskk_delivery,1,1,0,0
+access_sskk_order_line_admin,sskk.order.line admin,model_sskk_order_line,group_sskk_admin,1,1,1,1
+access_sskk_order_line_kitchen,sskk.order.line kitchen,model_sskk_order_line,group_sskk_kitchen,1,0,0,0
+access_sskk_order_line_packing,sskk.order.line packing,model_sskk_order_line,group_sskk_packing,1,0,0,0
+access_sskk_order_line_delivery,sskk.order.line delivery,model_sskk_order_line,group_sskk_delivery,1,0,0,0
+access_sskk_order_log_admin,sskk.order.log admin,model_sskk_order_log,group_sskk_admin,1,0,0,0
+access_sskk_order_log_staff,sskk.order.log staff,model_sskk_order_log,base.group_user,1,0,0,0
+access_sskk_kitchen_summary_kitchen,sskk.kitchen.summary kitchen,model_sskk_kitchen_summary,group_sskk_kitchen,1,0,0,0
+access_sskk_kitchen_summary_admin,sskk.kitchen.summary admin,model_sskk_kitchen_summary,group_sskk_admin,1,0,0,0
